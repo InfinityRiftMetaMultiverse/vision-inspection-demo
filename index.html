@@ -1,37 +1,48 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Damage detection from photos | Ethan Paulson</title><meta name="description" content="Interactive project demo by Ethan Paulson. Runs on invented sample data."><meta property="og:title" content="Interactive project demo | Ethan Paulson"><meta property="og:description" content="AI agents, cloud and automation. Runs in your browser on invented sample data."><style>
-:root{--bg:#0b0d12;--panel:#12151d;--line:#2a3042;--text:#e8eaf0;--muted:#a6aebf;--accent:#5eead4;--accent2:#b9a3fb;--ok:#6ee7a8;--warn:#fbbf6b;--bad:#fca5a5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.wrap{max-width:980px;margin:0 auto;padding:40px 20px}header{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:24px}
-h1{font-size:30px;line-height:1.2;margin:10px 0;letter-spacing:-.01em}h1 small{display:block;font-size:15px;color:var(--muted);font-weight:400;margin-top:6px}header h1{margin:0}
-nav a{margin-right:18px}.lead{font-size:18px;color:var(--muted);margin:18px 0;max-width:760px}h2{font-size:21px;margin:44px 0 6px}h2+p{margin:0 0 16px;color:var(--muted)}h2+.arch{margin-top:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:16px}.card,.arch{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
-.card{display:flex;flex-direction:column;gap:10px}.card h3{margin:0;font-size:18px;line-height:1.3}.card p{margin:0;color:var(--muted);font-size:15px}.links{margin-top:auto;display:flex;flex-wrap:wrap;gap:14px;font-size:15px}
-.stack{display:flex;flex-wrap:wrap;gap:6px}.stack span{background:#1c2130;border-radius:6px;padding:2px 8px;font-size:13px;color:var(--accent2)}
-.badge{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}.badge.client{color:var(--accent);border-color:var(--accent)}
-.note{font-size:15px;color:var(--muted);background:var(--panel);border-radius:10px;padding:12px 16px;margin-top:20px}.small{font-size:14px;color:var(--muted);margin:4px 0}
-pre{white-space:pre-wrap;font-size:13px;color:#cfd6e4;margin:0}input[type=range]{width:100%;accent-color:var(--accent);margin:10px 0}
-.flow{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:16px 0;list-style:none;counter-reset:n}.flow li{counter-increment:n;border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:14px;color:var(--muted)}.flow li:before{content:counter(n)". "}.flow li.on{border-color:var(--accent);color:var(--text)}.flow li.ok{color:var(--text)}
-.btn{background:var(--accent);color:#06251f;border:1px solid var(--accent);border-radius:8px;padding:9px 16px;font:600 15px inherit;font-family:inherit;cursor:pointer}.btn.sm{padding:5px 12px;font-size:14px}.btn.ghost{background:none;color:var(--accent)}.btn:disabled{opacity:.5}
-.sum{font-weight:600;margin:14px 0}.sum:empty{margin:0}.row{display:grid;grid-template-columns:2fr 3fr;gap:18px;border-top:1px solid var(--line);padding:14px 0}@media(max-width:640px){.row{grid-template-columns:1fr;gap:8px}}
-.tag{font-size:13px;font-weight:700;margin-right:6px}.auto{color:var(--ok)}.review{color:var(--warn)}.block{color:var(--bad)}
-footer{margin-top:52px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
-[hidden]{display:none!important}#filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}#filter [aria-pressed=true]{background:var(--accent);color:#06251f}video{width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:12px;display:block;margin-top:14px}.gain{margin:0 0 18px;max-width:760px}.gain b{color:var(--accent);margin-right:6px}.next{margin-top:32px}
-</style></head><body><div class="wrap"><p><a href="https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app/projects/vision-inspection">See it in the portfolio</a></p><main id="m"></main>
-<footer><span>Ethan Paulson · <a href="mailto:ethan@infinityrift.com">ethan@infinityrift.com</a> · <a href="https://www.linkedin.com/in/ethan-paulson-mba/">LinkedIn</a></span><span>December 2026</span></footer></div>
-<script src="rules.js"></script><script>
-const KIND={done:'auto',review:'review',stop:'block'},VIDEOS={},GAIN={"vision-inspection":"Problems are caught sooner, and inspectors look at the photos that matter."},p={"slug":"vision-inspection","kind":"client","title":"Damage detection from photos","problem":"Inspectors sorted hundreds of photos by hand. A tuned vision model finds likely damage, scores it and sends the doubtful or serious ones to an inspector.","stack":["PyTorch","TorchVision","OpenCV","Faster R-CNN","CUDA","FastAPI","Docker","MLflow"],"steps":["Photo uploaded","Check focus","Find damage","Score it","Route","Learn from reviews"],"knob":{"l":"Accept the model at or above","min":50,"max":95,"step":5,"v":80,"u":"% confidence"},"guard":["Blurry photos get no result","Structural findings always reach an inspector","Reviewed photos become training examples"]},m=document.getElementById('m'),$=i=>document.getElementById(i),E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-if(!p)m.innerHTML='<h1>That project is not here</h1><p><a href="/">See all projects</a></p>';else{
-document.title=p.title+' | Ethan Paulson';p.rows=samples;p.f=(a,b,c)=>{const o=decide(a,b,c);return {r:KIND[o.result],out:o.out,why:o.why}};const nx=null,L={auto:'Done',review:'Needs a person',block:'Stopped'};
-m.innerHTML=`<span class="badge ${p.kind}">${p.kind=='client'?'Recreated client project':'Sample build'}</span><h1>${E(p.title)}</h1><p class="lead">${E(p.problem)}</p>${GAIN[p.slug]?`<p class="gain"><b>What it changes</b> ${E(GAIN[p.slug])}</p>`:''}<div class="stack">${p.stack.map(x=>`<span>${E(x)}</span>`).join('')}</div>
-<p class="note">${p.kind=='client'?'Recreated from a past client project with invented sample data. The client\'s name and data are not shown.':'A sample build on invented data, made to show the approach. It is not client work.'} The cloud services are simulated here. The rules are real code and run live in your browser.</p>
-${VIDEOS[p.slug]?`<h2>Watch the walkthrough</h2><video id="v" controls preload="none" playsinline poster="${VIDEOS[p.slug].p}" src="${VIDEOS[p.slug].v}"></video><p class="small">${VIDEOS[p.slug].t}, with captions.</p>`:''}<h2>Try it</h2><div class="arch"><label for="k">${E(p.knob.l)} <b id="kv"></b></label><input type="range" id="k" min="${p.knob.min}" max="${p.knob.max}" step="${p.knob.step}" value="${p.knob.v}"><p class="small">Move the slider and watch the decisions change.</p>
-<ol class="flow">${p.steps.map(x=>`<li>${E(x)}</li>`).join('')}</ol><button class="btn" id="run">Run the sample</button><div class="sum" id="sum" aria-live="polite"></div><div id="rows"></div></div>
-<h2>Rules it never breaks</h2><div class="arch"><ul>${p.guard.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div><h2>Log</h2><div class="arch"><pre id="log">Nothing has run yet.</pre></div>${nx?`<p class="next"><a href="/projects/${nx.slug}">Next project: ${E(nx.title)} &rarr;</a></p>`:''}`;
-let ran=0,lines=[];const log=t=>{lines.unshift(new Date().toLocaleTimeString()+'  '+t);$('log').textContent=lines.slice(0,30).join('\n')},kv=()=>{$('kv').textContent=/dollars/.test(p.knob.u)?'$'+(+$('k').value).toLocaleString():$('k').value+p.knob.u};
-function draw(){const st={},c={auto:0,review:0,block:0};$('rows').innerHTML=p.rows.map(r=>{const o=p.f(r,+$('k').value,st);c[o.r]++;return `<div class="row"><div><b>${r.id}</b><br>${E(r.in)}</div><div><span class="tag ${o.r}">${L[o.r]}</span> <b>${E(o.out)}</b><p class="small">${E(o.why)}</p>${o.r=='review'?`<div data-i="${r.id}"><button class="btn sm" data-a="approved">Approve</button> <button class="btn sm ghost" data-a="sent back">Send back</button></div>`:''}</div></div>`}).join('');$('sum').textContent=`${c.auto} done, ${c.review} need a person, ${c.block} stopped`;return c}
-const sl=t=>new Promise(r=>setTimeout(r,t)),fl=[...document.querySelectorAll('.flow li')],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-$('run').onclick=async()=>{$('run').disabled=true;for(const l of fl){l.className='on';if(!still)await sl(220);l.className='ok'}ran=1;const c=draw();log(`Ran ${p.rows.length} items: ${c.auto} done, ${c.review} need a person, ${c.block} stopped`);$('run').disabled=false;$('run').textContent='Run again'};
-$('k').oninput=()=>{kv();if(ran)draw()};$('k').onchange=()=>{if(ran)log('Setting changed to '+$('kv').textContent)};
-$('rows').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const d=e.target.parentNode;log(d.dataset.i+' '+a+' by a person');d.innerHTML='<p class="small">'+(a=='approved'?'Approved. The action ran once.':'Sent back. Nothing ran.')+'</p>'};kv()}
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Damage review · Infinity Rift</title>
+    <meta
+      name="description"
+      content="Interactive project demo by Ethan Paulson. Runs on invented sample data."
+    />
+    <meta
+      property="og:title"
+      content="Interactive project demo | Ethan Paulson"
+    />
+    <meta
+      property="og:description"
+      content="AI agents, cloud and automation. Runs in your browser on invented sample data."
+    />
+    <link rel="stylesheet" href="site.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="proj">
+        <a
+          class="brand"
+          href="https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app"
+          ><span>∞</span> Infinity Rift</a
+        ><a
+          href="https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app/#work"
+          >All projects ↗</a
+        >
+      </header>
+      <main id="m"></main>
+      <footer>
+        <span
+          >Ethan Paulson ·
+          <a href="mailto:ethan@infinityrift.com">ethan@infinityrift.com</a> ·
+          <a href="https://www.linkedin.com/in/ethan-paulson-mba/"
+            >LinkedIn</a
+          ></span
+        ><span>December 2026</span>
+      </footer>
+    </div>
+    <script src="rules.js"></script>
+    <script src="instrument.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

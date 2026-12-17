@@ -1,6 +1,6 @@
 {
   "name": "vision-inspection-demo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Damage detection from photos",
   "scripts": {
@@ -9,5 +9,6 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "homepage": "https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app/projects/vision-inspection"
 }
