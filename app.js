@@ -156,3 +156,83 @@ $("restore").onclick = () => {
 ran = 1;
 draw();
 log("Initial sample calculated");
+
+// Evaluate an isolated batch for each side so duplicate handling stays in order.
+function mountComparison(project, scenario) {
+  const byId = (id) => document.getElementById(id);
+  const panel = document.createElement("section");
+  panel.className = "comparison";
+  const format = (n) =>
+    project.knob.u.includes("dollars")
+      ? "$" + n.toLocaleString("en-US")
+      : n + project.knob.u;
+  const source = project.rows.find((r) => r.id === scenario.id);
+  function decision(v) {
+    const seen = {};
+    return project.rows.map((row) => project.f(row, v, seen))[
+      project.rows.indexOf(source)
+    ];
+  }
+  const heading = document.createElement("h2");
+  heading.textContent = scenario.prompt;
+  const caption = document.createElement("div");
+  caption.className = "case-id";
+  caption.textContent = "Compare settings   /   " + scenario.id;
+  const description = document.createElement("p");
+  description.textContent = source.in;
+  const grid = document.createElement("div");
+  grid.className = "sides";
+  panel.append(caption, heading, description, grid);
+  const slider = byId("k");
+  const buttons = [scenario.alt, scenario.k].map((v) => {
+    const result = decision(v);
+    const button = document.createElement("button");
+    button.type = "button";
+    for (const [type, value] of [
+      ["b", format(v)],
+      ["strong", result.out],
+      ["span", result.why],
+      ["em", "Apply setting"],
+    ]) {
+      const el = document.createElement(type);
+      el.textContent = value;
+      button.appendChild(el);
+    }
+    button.dataset.status = result.r;
+    button.onclick = () => {
+      slider.value = v;
+      slider.dispatchEvent(new Event("input"));
+      slider.dispatchEvent(new Event("change"));
+      const row = byId("rows").children[project.rows.indexOf(source)];
+      row.classList.add("focus-case");
+      row.tabIndex = -1;
+      row.focus({ preventScroll: true });
+      row.scrollIntoView({
+        block: "center",
+        behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    };
+    grid.appendChild(button);
+    return button;
+  });
+  function sync() {
+    buttons.forEach((button, i) => {
+      const chosen = +slider.value === [scenario.alt, scenario.k][i];
+      button.setAttribute("aria-pressed", String(chosen));
+      button.lastChild.textContent = chosen ? "Applied ✓" : "Apply setting ↓";
+    });
+  }
+  document.querySelector(".console").after(panel);
+  slider.addEventListener("input", sync);
+  byId("restore").addEventListener("click", sync);
+  sync();
+}
+
+mountComparison(p, {
+  id: "V-902",
+  k: 65,
+  prompt: "Send the uncertain dent classification to an inspector.",
+  alt: 60,
+});

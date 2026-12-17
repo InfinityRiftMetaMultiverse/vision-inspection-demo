@@ -22,3 +22,8 @@ test("every supported setting produces repeatable decisions in fixture order", (
   assert.equal(JSON.stringify(samples), original);
   assert.deepEqual(run(), run(setting.value));
 });
+
+test("the two featured settings produce distinct decisions for the selected case", () => {
+  const result = (k) => run(k).find((r) => r.id === "V-902").out;
+  assert.notEqual(result(65), result(60));
+});
