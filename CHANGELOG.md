@@ -1,5 +1,9 @@
 # Release history
 
+## 1.2.1 · December 17, 2026
+
+Updated portfolio and walkthrough links. Shared links now identify Damage review and include a preview. The sample results and walkthrough link remain available with JavaScript disabled.
+
 ## 1.2.0 · December 17, 2026
 
 Added an interactive comparison for V-902 and a regression check for both settings.
